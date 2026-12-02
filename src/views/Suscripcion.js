@@ -11,9 +11,25 @@ export default function Suscripcion({ usuario, setUsuario, onVolver }) {
   const [modalLegalAbierto, setModalLegalAbierto] = useState(false);
   const [tabLegal, setTabLegal] = useState("terminos");
 
-  // Enlaces directos de Stripe Producción (En vivo) - Plan Promocional 2026
-  const LINK_MENSUAL = "https://buy.stripe.com/fZueVd7yi7IN6FG9IY6sw02"; // $560 MXN / mes
-  const LINK_ANUAL = "https://buy.stripe.com/8x2dR9g4O9QV6FG08o6sw03";   // $5,600 MXN / año
+  // Fecha de fin de promoción: 31 de diciembre de 2026 23:59:59 (Hora de México UTC-6)
+  // A partir del 1 de enero de 2027 00:00:00 cambia automáticamente al Plan Regular
+  const FIN_PROMOCION = new Date("2027-01-01T00:00:00-06:00");
+  const esPromoVigente = new Date() < FIN_PROMOCION;
+
+  // Enlaces directos de Stripe Producción (En vivo)
+  const LINKS_STRIPE = {
+    promo: {
+      mensual: "https://buy.stripe.com/fZueVd7yi7IN6FG9IY6sw02", // $560 MXN / mes
+      anual: "https://buy.stripe.com/fZueVd5qa7INggg8EU6sw04",   // $5,600 MXN / año
+    },
+    regular: {
+      mensual: "https://buy.stripe.com/4gM8wPcSCd37aVWaN26sw05", // $920 MXN / mes
+      anual: "https://buy.stripe.com/8x2dR9g4O9QV6FG08o6sw03",   // $9,200 MXN / año
+    },
+  };
+
+  const LINK_MENSUAL = esPromoVigente ? LINKS_STRIPE.promo.mensual : LINKS_STRIPE.regular.mensual;
+  const LINK_ANUAL = esPromoVigente ? LINKS_STRIPE.promo.anual : LINKS_STRIPE.regular.anual;
 
   const comprobarSuscripcion = async (silencioso = false) => {
     setVerificando(true);
@@ -131,19 +147,29 @@ export default function Suscripcion({ usuario, setUsuario, onVolver }) {
         </div>
 
         <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", justifyContent: "center" }}>
-          {/* Plan Promocional Mensual */}
+          {/* Plan Mensual */}
           <div style={{ backgroundColor: "white", borderRadius: "12px", padding: "32px", width: "310px", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)", border: "1px solid #e5e7eb", display: "flex", flexDirection: "column", position: "relative" }}>
-            <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#dcfce7", color: "#166534", padding: "4px 12px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold", whiteSpace: "nowrap" }}>
-              PROMOCIÓN AL 31/12/2026
-            </div>
-            <h3 style={{ margin: "4px 0 12px 0", fontSize: "18px", color: "#4b5563" }}>Plan Promocional Mensual</h3>
+            {esPromoVigente && (
+              <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#dcfce7", color: "#166534", padding: "4px 12px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold", whiteSpace: "nowrap" }}>
+                PROMOCIÓN AL 31/12/2026
+              </div>
+            )}
+            <h3 style={{ margin: "4px 0 12px 0", fontSize: "18px", color: "#4b5563" }}>
+              {esPromoVigente ? "Plan Promocional Mensual" : "Plan Mensual"}
+            </h3>
             <div style={{ marginBottom: "8px", display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
-              <span style={{ fontSize: "18px", color: "#9ca3af", textDecoration: "line-through" }}>$920</span>
-              <span style={{ fontSize: "40px", fontWeight: "bold", color: "#111827" }}>$560</span>
+              {esPromoVigente && (
+                <span style={{ fontSize: "18px", color: "#9ca3af", textDecoration: "line-through" }}>$920</span>
+              )}
+              <span style={{ fontSize: "40px", fontWeight: "bold", color: "#111827" }}>
+                {esPromoVigente ? "$560" : "$920"}
+              </span>
               <span style={{ color: "#6b7280" }}> / mes (MXN)</span>
             </div>
             <div style={{ fontSize: "12px", color: "#6b7280", marginBottom: "22px" }}>
-              Precio especial de prelanzamiento • Válido al 31/12/26
+              {esPromoVigente
+                ? "Precio especial de prelanzamiento • Válido al 31/12/26"
+                : "Acceso completo sin contratos forzosos"}
             </div>
             
             <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px 0", flex: 1 }}>
@@ -164,30 +190,38 @@ export default function Suscripcion({ usuario, setUsuario, onVolver }) {
               disabled={cargando}
               style={{ backgroundColor: "white", color: "#16a34a", border: "2px solid #16a34a", padding: "12px", borderRadius: "8px", fontWeight: "600", fontSize: "16px", cursor: "pointer", transition: "all 0.2s" }}
             >
-              {cargando ? "Cargando..." : "Elegir Mensual ($560)"}
+              {cargando ? "Cargando..." : `Elegir Mensual (${esPromoVigente ? "$560" : "$920"})`}
             </button>
           </div>
 
-          {/* Plan Promocional Anual */}
+          {/* Plan Anual */}
           <div style={{ backgroundColor: "#16a34a", borderRadius: "12px", padding: "32px", width: "310px", boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)", border: "2px solid #15803d", display: "flex", flexDirection: "column", position: "relative" }}>
             <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#fcd34d", color: "#92400e", padding: "4px 12px", borderRadius: "20px", fontSize: "12px", fontWeight: "bold", whiteSpace: "nowrap" }}>
-              🔥 Ahorra 20% • Promoción al 31/12/2026
+              {esPromoVigente ? "🔥 Ahorra 20% • Promoción al 31/12/2026" : "🔥 Ahorra 20% ($1,840 al año)"}
             </div>
-            <h3 style={{ margin: "4px 0 12px 0", fontSize: "18px", color: "#dcfce7" }}>Plan Promocional Anual</h3>
+            <h3 style={{ margin: "4px 0 12px 0", fontSize: "18px", color: "#dcfce7" }}>
+              {esPromoVigente ? "Plan Promocional Anual" : "Plan Anual"}
+            </h3>
             <div style={{ marginBottom: "8px", color: "white", display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
-              <span style={{ fontSize: "18px", color: "#bbf7d0", textDecoration: "line-through", opacity: 0.85 }}>$9,200</span>
-              <span style={{ fontSize: "40px", fontWeight: "bold" }}>$5,600</span>
+              {esPromoVigente && (
+                <span style={{ fontSize: "18px", color: "#bbf7d0", textDecoration: "line-through", opacity: 0.85 }}>$9,200</span>
+              )}
+              <span style={{ fontSize: "40px", fontWeight: "bold" }}>
+                {esPromoVigente ? "$5,600" : "$9,200"}
+              </span>
               <span style={{ color: "#dcfce7" }}> / año (MXN)</span>
             </div>
             <div style={{ fontSize: "13px", color: "#dcfce7", marginBottom: "22px", fontWeight: "500" }}>
-              Equivale a $466/mes • Ahorras $1,120 frente al plan mensual
+              {esPromoVigente
+                ? "Equivale a $466/mes • Ahorras $1,120 frente al plan mensual"
+                : "Equivale a $766/mes • Ahorras $1,840 frente al plan mensual"}
             </div>
             
             <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px 0", flex: 1, color: "white" }}>
               {[
                 "Todo lo del plan mensual incluido",
                 "2 meses GRATIS con pago anual",
-                "Precio especial de prelanzamiento garantizado",
+                esPromoVigente ? "Precio especial de prelanzamiento garantizado" : "Asistencia técnica y zootécnica continua",
                 "Sincronización multiusuario y reportes PDF/Excel"
               ].map((item, i) => (
                 <li key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px", fontSize: "14px" }}>
@@ -201,7 +235,7 @@ export default function Suscripcion({ usuario, setUsuario, onVolver }) {
               disabled={cargando}
               style={{ backgroundColor: "white", color: "#166534", border: "none", padding: "14px", borderRadius: "8px", fontWeight: "bold", fontSize: "16px", cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", boxShadow: "0 4px 6px rgba(0,0,0,0.1)" }}
             >
-              {cargando ? "Cargando..." : <>Elegir Anual ($5,600) <ArrowRight size={18} /></>}
+              {cargando ? "Cargando..." : <>Elegir Anual ({esPromoVigente ? "$5,600" : "$9,200"}) <ArrowRight size={18} /></>}
             </button>
           </div>
         </div>
