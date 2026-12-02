@@ -151,16 +151,35 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  const PORTAL_CLIENTES_STRIPE = "https://billing.stripe.com/p/login/eVq3cv6ue9QVe88bR66sw00";
+
   const abrirPortalSuscripcion = async () => {
+    const correoActual = (usuario?.correo || usuario?.email || auth.currentUser?.email || "").toLowerCase();
+    const esVip = ["canudas.pari@gmail.com", "canudas", "juanantonio.sotelo", "prueba2@gmail.com"].some(c => correoActual.includes(c));
+
+    if (esVip && !usuario?.stripeSubscriptionId) {
+      alert("✅ Tu cuenta tiene acceso activo permanente (Plan Colaborador / Cortesía). No requiere gestión de cobros en Stripe.");
+      return;
+    }
+
     try {
       const createPortalSession = httpsCallable(functions, 'createPortalSession');
       const result = await createPortalSession({
         returnUrl: window.location.href
       });
-      window.location.assign(result.data.url);
+      if (result?.data?.url) {
+        window.location.assign(result.data.url);
+        return;
+      }
     } catch (err) {
-      alert("No se pudo abrir el portal de suscripción. Asegúrate de tener una suscripción activa.");
+      console.warn("Usando enlace directo del Portal de Clientes Stripe:", err);
     }
+
+    // Respaldo directo infalible al Portal de Clientes oficial de Stripe
+    const portalUrl = correoActual
+      ? `${PORTAL_CLIENTES_STRIPE}?prefilled_email=${encodeURIComponent(correoActual)}`
+      : PORTAL_CLIENTES_STRIPE;
+    window.open(portalUrl, "_blank", "noopener,noreferrer");
   };
 
   const cerrarSesion = async () => {
