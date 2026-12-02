@@ -11,12 +11,9 @@ export default function Suscripcion({ usuario, setUsuario, onVolver }) {
   const [modalLegalAbierto, setModalLegalAbierto] = useState(false);
   const [tabLegal, setTabLegal] = useState("terminos");
 
-  // IDs y Enlaces directos de Stripe Producción (En vivo)
-  const PRICE_ID_MENSUAL = "price_1UVKCXDBEw2YkxclpKhKt7J5"; 
-  const PRICE_ID_ANUAL = "price_1UVKCYDBEw2YkxclFVcizqO2";
-
-  const LINK_MENSUAL = "https://buy.stripe.com/eVq3cv6ue9QVe88bR66sw00";
-  const LINK_ANUAL = "https://buy.stripe.com/8x23cv3i21kp9RSbR66sw01";
+  // Enlaces directos de Stripe Producción (En vivo) - Plan Promocional 2026
+  const LINK_MENSUAL = "https://buy.stripe.com/fZueVd7yi7IN6FG9IY6sw02"; // $560 MXN / mes
+  const LINK_ANUAL = "https://buy.stripe.com/8x2dR9g4O9QV6FG08o6sw03";   // $5,600 MXN / año
 
   const comprobarSuscripcion = async (silencioso = false) => {
     setVerificando(true);
@@ -75,12 +72,12 @@ export default function Suscripcion({ usuario, setUsuario, onVolver }) {
     }
   }, []);
 
-  const iniciarCheckout = async (planOrPriceId) => {
+  const iniciarCheckout = async (plan) => {
     setCargando(true);
     try {
       const email = usuario?.correo || usuario?.email || auth.currentUser?.email || "";
       const uid = usuario?.uid || auth.currentUser?.uid || "";
-      const esAnual = planOrPriceId === "anual" || planOrPriceId === PRICE_ID_ANUAL;
+      const esAnual = plan === "anual";
       const baseLink = esAnual ? LINK_ANUAL : LINK_MENSUAL;
 
       const queryParams = new URLSearchParams();
@@ -134,56 +131,77 @@ export default function Suscripcion({ usuario, setUsuario, onVolver }) {
         </div>
 
         <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", justifyContent: "center" }}>
-          {/* Plan Mensual */}
-          <div style={{ backgroundColor: "white", borderRadius: "12px", padding: "32px", width: "300px", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)", border: "1px solid #e5e7eb", display: "flex", flexDirection: "column" }}>
-            <h3 style={{ margin: "0 0 16px 0", fontSize: "18px", color: "#4b5563" }}>Plan Mensual</h3>
-            <div style={{ marginBottom: "24px" }}>
-              <span style={{ fontSize: "40px", fontWeight: "bold", color: "#111827" }}>$160</span>
+          {/* Plan Promocional Mensual */}
+          <div style={{ backgroundColor: "white", borderRadius: "12px", padding: "32px", width: "310px", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)", border: "1px solid #e5e7eb", display: "flex", flexDirection: "column", position: "relative" }}>
+            <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#dcfce7", color: "#166534", padding: "4px 12px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold", whiteSpace: "nowrap" }}>
+              PROMOCIÓN AL 31/12/2026
+            </div>
+            <h3 style={{ margin: "4px 0 12px 0", fontSize: "18px", color: "#4b5563" }}>Plan Promocional Mensual</h3>
+            <div style={{ marginBottom: "8px", display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "18px", color: "#9ca3af", textDecoration: "line-through" }}>$920</span>
+              <span style={{ fontSize: "40px", fontWeight: "bold", color: "#111827" }}>$560</span>
               <span style={{ color: "#6b7280" }}> / mes (MXN)</span>
+            </div>
+            <div style={{ fontSize: "12px", color: "#6b7280", marginBottom: "22px" }}>
+              Precio especial de prelanzamiento • Válido al 31/12/26
             </div>
             
             <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px 0", flex: 1 }}>
-              {["Control ilimitado de ganado", "Gestión de potreros", "Reportes y finanzas", "Soporte técnico"].map((item, i) => (
-                <li key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px", color: "#374151" }}>
-                  <CheckCircle2 size={18} color="#16a34a" /> {item}
+              {[
+                "Inventario de ganado ilimitado por arete",
+                "Control reproductivo (IEP) y calendario sanitario",
+                "Control de leche, potreros y carga animal",
+                "Importador masivo de Excel y soporte técnico"
+              ].map((item, i) => (
+                <li key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px", color: "#374151", fontSize: "14px" }}>
+                  <CheckCircle2 size={18} color="#16a34a" style={{ flexShrink: 0 }} /> {item}
                 </li>
               ))}
             </ul>
 
             <button 
-              onClick={() => iniciarCheckout(PRICE_ID_MENSUAL)}
+              onClick={() => iniciarCheckout("mensual")}
               disabled={cargando}
               style={{ backgroundColor: "white", color: "#16a34a", border: "2px solid #16a34a", padding: "12px", borderRadius: "8px", fontWeight: "600", fontSize: "16px", cursor: "pointer", transition: "all 0.2s" }}
             >
-              {cargando ? "Cargando..." : "Elegir Mensual"}
+              {cargando ? "Cargando..." : "Elegir Mensual ($560)"}
             </button>
           </div>
 
-          {/* Plan Anual */}
-          <div style={{ backgroundColor: "#16a34a", borderRadius: "12px", padding: "32px", width: "300px", boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)", border: "2px solid #15803d", display: "flex", flexDirection: "column", position: "relative" }}>
-            <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#fcd34d", color: "#92400e", padding: "4px 12px", borderRadius: "20px", fontSize: "12px", fontWeight: "bold" }}>
-              Ahorra $420 al año
+          {/* Plan Promocional Anual */}
+          <div style={{ backgroundColor: "#16a34a", borderRadius: "12px", padding: "32px", width: "310px", boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)", border: "2px solid #15803d", display: "flex", flexDirection: "column", position: "relative" }}>
+            <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#fcd34d", color: "#92400e", padding: "4px 12px", borderRadius: "20px", fontSize: "12px", fontWeight: "bold", whiteSpace: "nowrap" }}>
+              🔥 Ahorra 20% • Promoción al 31/12/2026
             </div>
-            <h3 style={{ margin: "0 0 16px 0", fontSize: "18px", color: "#dcfce7" }}>Plan Anual</h3>
-            <div style={{ marginBottom: "24px", color: "white" }}>
-              <span style={{ fontSize: "40px", fontWeight: "bold" }}>$1500</span>
+            <h3 style={{ margin: "4px 0 12px 0", fontSize: "18px", color: "#dcfce7" }}>Plan Promocional Anual</h3>
+            <div style={{ marginBottom: "8px", color: "white", display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "18px", color: "#bbf7d0", textDecoration: "line-through", opacity: 0.85 }}>$9,200</span>
+              <span style={{ fontSize: "40px", fontWeight: "bold" }}>$5,600</span>
               <span style={{ color: "#dcfce7" }}> / año (MXN)</span>
+            </div>
+            <div style={{ fontSize: "13px", color: "#dcfce7", marginBottom: "22px", fontWeight: "500" }}>
+              Equivale a $466/mes • Ahorras $1,120 frente al plan mensual
             </div>
             
             <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px 0", flex: 1, color: "white" }}>
-              {["Todo lo del plan mensual", "2 meses y medio GRATIS"].map((item, i) => (
-                <li key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-                  <CheckCircle2 size={18} color="#dcfce7" /> {item}
+              {[
+                "Todo lo del plan mensual incluido",
+                "2 meses GRATIS con pago anual",
+                "Precio especial de prelanzamiento garantizado",
+                "Sincronización multiusuario y reportes PDF/Excel"
+              ].map((item, i) => (
+                <li key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px", fontSize: "14px" }}>
+                  <CheckCircle2 size={18} color="#dcfce7" style={{ flexShrink: 0 }} /> {item}
                 </li>
               ))}
             </ul>
 
             <button 
-              onClick={() => iniciarCheckout(PRICE_ID_ANUAL)}
+              onClick={() => iniciarCheckout("anual")}
               disabled={cargando}
               style={{ backgroundColor: "white", color: "#166534", border: "none", padding: "14px", borderRadius: "8px", fontWeight: "bold", fontSize: "16px", cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", boxShadow: "0 4px 6px rgba(0,0,0,0.1)" }}
             >
-              {cargando ? "Cargando..." : <>Elegir Anual <ArrowRight size={18} /></>}
+              {cargando ? "Cargando..." : <>Elegir Anual ($5,600) <ArrowRight size={18} /></>}
             </button>
           </div>
         </div>
